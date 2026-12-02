@@ -19,6 +19,8 @@ import com.example.demo.repository.UserRepository;
 import com.example.demo.service.BusinessLogic;
 import com.example.demo.service.CustomerService;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 @RestController
 public class MainController {
 
@@ -50,28 +52,33 @@ public class MainController {
 		return businessLogic.getById(id);
 	}
 	
+    @Operation(summary = "Creates a new customer")
 	@PostMapping(path="/addCustomer")
 	public ResponseEntity<String> addCustomer(@RequestBody CustomerDocument customerDocument){
 		customerService.saveCustomer(customerDocument);
 		return ResponseEntity.ok("Customer registered successfully");
 	}
 	
+    @Operation(summary = "Delete a customer.")
 	@DeleteMapping(path="/deleteCustomer/{id}")
 	public ResponseEntity<String> deleteCustomer(@PathVariable String id) {
 		customerService.deleteCustomer(id);
 		return ResponseEntity.ok("Customer deleted successfully.");
 	}
 	
+    @Operation(summary = "Fetch all customers.")
 	@GetMapping(path="/getCustomers")
 	public List<CustomerDocument> getAllCustomers(){
 		return customerService.getAllCustomers();
 	}
 	
+    @Operation(summary = "Fetch customer by ID.")
 	@GetMapping(path="/getCustomer/{id}")
 	public Optional<CustomerDocument> getCustomerById(@PathVariable String id) {
 		return customerService.getCustomerById(id);
 	}
 	
+    @Operation(summary = "Edit customer details.")
 	@PutMapping(path= "/editCustomer")
 	public List<CustomerDocument> updateCustomerDocument(@RequestBody CustomerDocument document){
 		return customerService.updateCustomer(document);
