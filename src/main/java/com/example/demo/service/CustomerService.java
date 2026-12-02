@@ -25,6 +25,9 @@ public class CustomerService {
 	}
 
 	public void deleteCustomer(String id) {
+		if (!customerRepository.existsById(id)) {
+			throw new RuntimeException("Customer not found.");
+		}
 		customerRepository.deleteById(id);
 	}
 
@@ -33,26 +36,25 @@ public class CustomerService {
 	}
 
 	public Optional<CustomerDocument> getCustomerById(String id) {
-		// return customerRepository.findById(id).orElseThrow(()->new
-		// NoSuchElementException("Customer of this ID is not present"+id));
-		if (!customerRepository.findById(id).isPresent()) {
+				if (!customerRepository.findById(id).isPresent()) {
 			throw new RuntimeException("Customer is not available" + id);
 		}
 		return customerRepository.findById(id);
 
 	}
 
-	public List<CustomerDocument> updateCustomer(@RequestBody CustomerDocument document) {
-		List<CustomerDocument> customerDocumentList = customerRepository.findAll();
-		for (CustomerDocument customerDocument : customerDocumentList) {
-			customerDocument.setCustomerName(document.getCustomerName());
-			customerDocument.setEmail(document.getEmail());
-			customerDocument.setPolicyNumber(document.getPolicyNumber());
-			customerDocument.setPolicyType(document.getPolicyType());
-			customerDocument.setPremiumAmount(document.getPremiumAmount());
-			customerDocumentList.add(customerDocument);
-		}
-		return customerDocumentList;
+	public CustomerDocument updateCustomer(@RequestBody String id, CustomerDocument document) {
+		CustomerDocument customerDocument = customerRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Customer not found."));
+		customerDocument.setCustomerName(document.getCustomerName());
+		customerDocument.setEmail(document.getEmail());
+		customerDocument.setPolicyNumber(document.getPolicyNumber());
+		customerDocument.setPolicyType(document.getPolicyType());
+		customerDocument.setPremiumAmount(document.getPremiumAmount());
+		customerDocument.setAddress(document.getAddress());
+		customerDocument.setDob(document.getDob());
+		customerDocument.setMobile(document.getMobile());
+		return customerRepository.save(customerDocument);
 	}
 
 }

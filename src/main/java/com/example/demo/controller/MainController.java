@@ -20,6 +20,7 @@ import com.example.demo.service.BusinessLogic;
 import com.example.demo.service.CustomerService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 
 @RestController
 public class MainController {
@@ -54,7 +55,7 @@ public class MainController {
 	
     @Operation(summary = "Creates a new customer")
 	@PostMapping(path="/addCustomer")
-	public ResponseEntity<String> addCustomer(@RequestBody CustomerDocument customerDocument){
+	public ResponseEntity<String> addCustomer(@Valid @RequestBody CustomerDocument customerDocument){
 		customerService.saveCustomer(customerDocument);
 		return ResponseEntity.ok("Customer registered successfully");
 	}
@@ -79,9 +80,9 @@ public class MainController {
 	}
 	
     @Operation(summary = "Edit customer details.")
-	@PutMapping(path= "/editCustomer")
-	public List<CustomerDocument> updateCustomerDocument(@RequestBody CustomerDocument document){
-		return customerService.updateCustomer(document);
+	@PutMapping(path= "/editCustomer/{id}")
+	public CustomerDocument updateCustomerDocument(@PathVariable String id,@Valid @RequestBody CustomerDocument document){
+		return customerService.updateCustomer(id, document);
 	}
 
 }
