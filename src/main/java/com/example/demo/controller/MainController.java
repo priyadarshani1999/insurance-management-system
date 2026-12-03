@@ -3,7 +3,9 @@ package com.example.demo.controller;
 import java.util.List;
 import java.util.Optional;
 
+import org.apache.logging.log4j.message.ReusableMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,14 +77,16 @@ public class MainController {
 	
     @Operation(summary = "Fetch customer by ID.")
 	@GetMapping(path="/getCustomer/{id}")
-	public Optional<CustomerDocument> getCustomerById(@PathVariable String id) {
-		return customerService.getCustomerById(id);
+	public ResponseEntity<Optional<CustomerDocument>> getCustomerById(@PathVariable String id) {
+		Optional<CustomerDocument> customerDocument= customerService.getCustomerById(id);
+		return ResponseEntity.status(HttpStatus.FOUND).body(customerDocument);
 	}
 	
     @Operation(summary = "Edit customer details.")
 	@PutMapping(path= "/editCustomer/{id}")
-	public CustomerDocument updateCustomerDocument(@PathVariable String id,@Valid @RequestBody CustomerDocument document){
-		return customerService.updateCustomer(id, document);
+	public ResponseEntity<CustomerDocument> updateCustomerDocument(@PathVariable String id,@Valid @RequestBody CustomerDocument document){
+    	CustomerDocument customerDocument=customerService.updateCustomer(id, document);
+		return ResponseEntity.status(HttpStatus.OK).body(customerDocument);
 	}
 
 }

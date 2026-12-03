@@ -36,7 +36,7 @@ public class CustomerService {
 	}
 
 	public Optional<CustomerDocument> getCustomerById(String id) {
-				if (!customerRepository.findById(id).isPresent()) {
+		if (!customerRepository.findById(id).isPresent()) {
 			throw new RuntimeException("Customer is not available" + id);
 		}
 		return customerRepository.findById(id);
@@ -48,9 +48,6 @@ public class CustomerService {
 				.orElseThrow(() -> new RuntimeException("Customer not found."));
 		customerDocument.setCustomerName(document.getCustomerName());
 		customerDocument.setEmail(document.getEmail());
-		customerDocument.setPolicyNumber(document.getPolicyNumber());
-		customerDocument.setPolicyType(document.getPolicyType());
-		customerDocument.setPremiumAmount(document.getPremiumAmount());
 		customerDocument.setAddress(document.getAddress());
 		customerDocument.setDob(document.getDob());
 		customerDocument.setMobile(document.getMobile());
