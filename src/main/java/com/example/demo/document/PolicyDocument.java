@@ -1,11 +1,9 @@
 package com.example.demo.document;
 
 import java.time.LocalDate;
-
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-
-import jakarta.persistence.Id;
+import org.springframework.data.annotation.Id;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -23,7 +21,7 @@ public class PolicyDocument {
 	
 	@NotNull(message = "Premium amount is required.")
 	@Positive(message = "Premium amount must be greater than 0.")
-	private String premiumAmount;
+	private double premiumAmount;
 	
 	@NotNull(message = "Customet id is required.")
 	private String customerId;
@@ -58,11 +56,11 @@ public class PolicyDocument {
 		this.policyType = policyType;
 	}
 
-	public String getPremiumAmount() {
+	public double getPremiumAmount() {
 		return premiumAmount;
 	}
 
-	public void setPremiumAmount(String premiumAmount) {
+	public void setPremiumAmount(Double premiumAmount) {
 		this.premiumAmount = premiumAmount;
 	}
 
@@ -97,7 +95,5 @@ public class PolicyDocument {
 	public void setStatus(String status) {
 		this.status = status;
 	}
-	
-	
 
 }

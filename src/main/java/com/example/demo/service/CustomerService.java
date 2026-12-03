@@ -10,12 +10,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import com.example.demo.document.CustomerDocument;
+import com.example.demo.document.PolicyDocument;
 import com.example.demo.repository.CustomerRepository;
+import com.example.demo.repository.PolicyRepository;
 
 @Component
 public class CustomerService {
 	@Autowired
 	private CustomerRepository customerRepository;
+	@Autowired
+	private PolicyRepository policyRepository;
 
 	public CustomerDocument saveCustomer(CustomerDocument document) {
 		if (customerRepository.findByEmail(document.getEmail()).isPresent()) {
