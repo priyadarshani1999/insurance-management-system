@@ -11,6 +11,6 @@ import com.example.demo.document.PolicyDocument;
 @Repository
 public interface PolicyRepository extends MongoRepository<PolicyDocument, String> {
 	List<PolicyDocument> findByCustomerId(String customerId);
-	Optional<PolicyDocument> findByPolicyNumber(String policyNumber);
 
+	Optional<PolicyDocument> findByPolicyNumber(String policyNumber);
 }

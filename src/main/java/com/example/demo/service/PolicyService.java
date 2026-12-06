@@ -3,14 +3,21 @@ package com.example.demo.service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.data.repository.query.FluentQuery.FetchableFluentQuery;
 import org.springframework.stereotype.Component;
-
+import org.springframework.web.bind.annotation.RequestBody;
+import com.example.demo.controller.PolicyController;
 import com.example.demo.document.CustomerDocument;
 import com.example.demo.document.PolicyDocument;
 import com.example.demo.repository.CustomerRepository;
@@ -18,15 +25,16 @@ import com.example.demo.repository.PolicyRepository;
 
 @Component
 public class PolicyService {
+
+	private PolicyController policyController;
 	@Autowired
 	private MongoTemplate mongoTemplate;
-
 	@Autowired
-	private final PolicyRepository policyRepository = null;
+	private PolicyRepository policyRepository;
 	@Autowired
-	private final SequenceGeneratorService sequenceGeneratorService = new SequenceGeneratorService();
+	private SequenceGeneratorService sequenceGeneratorService;
 	@Autowired
-	private final CustomerRepository customerRepository = null;
+	private CustomerRepository customerRepository;
 
 	public PolicyDocument createPolicy(PolicyDocument policyDocument) {
 		CustomerDocument customerDocument = customerRepository.findById(policyDocument.getCustomerId())
@@ -46,7 +54,6 @@ public class PolicyService {
 			throw new RuntimeException("Policy not found");
 		}
 		return policyRepository.findAll();
-
 	}
 
 	public Optional<PolicyDocument> getPolicyById(String id) {
@@ -71,36 +78,24 @@ public class PolicyService {
 	}
 
 	public void deleteById(String id) {
-		/*
-		 * PolicyDocument policyDocument = policyRepository.findById(id) .orElseThrow(()
-		 * -> new RuntimeException("Policy not found."));
-		 * 
-		 * CustomerDocument customerDocument =
-		 * customerRepository.findById(policyDocument.getCustomerId()) .orElseThrow(()
-		 * -> new RuntimeException("Customer not found."));
-		 * customerDocument.getPolicyNumber().removeIf(number ->
-		 * number.equals(policyDocument.getPolicyNumber())||equals(policyDocument.getId(
-		 * ))); customerRepository.save(customerDocument);
-		 * policyRepository.delete(policyDocument);
-		 */
-
 		PolicyDocument policyDocument = policyRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Policy not found."));
-
 		CustomerDocument customerDocument = customerRepository.findById(policyDocument.getCustomerId())
 				.orElseThrow(() -> new RuntimeException("Customer not found."));
-
-		System.out.println("1. BEFORE REMOVE: " + customerDocument.getPolicyNumber());
-		System.out.println("2. POLICY TO REMOVE: '" + policyDocument.getPolicyNumber() + "'");
-
-		boolean removed = customerDocument.getPolicyNumber()
-				.removeIf(number -> number.equals(policyDocument.getPolicyNumber()));
-
-		System.out.println("3. WAS IT REMOVED?: " + removed);
-
-		CustomerDocument saved = customerRepository.save(customerDocument);
-		System.out.println("4. AFTER SAVE IN DB: " + saved.getPolicyNumber());
-
+		customerDocument.getPolicyNumber()
+				.removeIf(number -> number.equals(policyDocument.getPolicyNumber()) || equals(policyDocument.getId()));
+		customerRepository.save(customerDocument);
 		policyRepository.delete(policyDocument);
+	}
+
+	public PolicyDocument updatePolicy(@RequestBody String id, PolicyDocument policyDocument) {
+		PolicyDocument document = policyRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Policy not found."));
+		document.setPolicyType(policyDocument.getPolicyType());
+		document.setCustomerId(policyDocument.getCustomerId());
+		document.setPremiumAmount(policyDocument.getPremiumAmount());
+		document.setStartDate(policyDocument.getStartDate());
+		document.setLastDate(policyDocument.getLastDate());
+		return policyRepository.save(document);
 	}
 }

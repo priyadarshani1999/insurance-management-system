@@ -4,32 +4,40 @@ import java.time.LocalDate;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.annotation.Id;
+
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Positive;
 
 @Document(collection = "policies")
 public class PolicyDocument {
 	@Id
 	private String id;
-	
+
 	@Indexed(unique = true)
 	private String policyNumber;
-	
+
 	@NotBlank(message = "PolicyType is required.")
 	private String policyType;
-	
+
 	@NotNull(message = "Premium amount is required.")
 	@Positive(message = "Premium amount must be greater than 0.")
 	private double premiumAmount;
-	
+
 	@NotNull(message = "Customet id is required.")
 	private String customerId;
-	
+
+	@NotNull(message = "Start date is required.")
+	@FutureOrPresent(message = "Start date cannot be in the past.")
 	private LocalDate startDate;
-	
+
+	@NotNull(message = "End date is required.")
+	@Future(message = "End date must be a future date.")
 	private LocalDate lastDate;
-	
+
 	private String status;
 
 	public String getId() {

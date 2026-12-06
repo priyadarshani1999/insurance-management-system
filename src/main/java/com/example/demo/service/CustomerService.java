@@ -18,8 +18,6 @@ import com.example.demo.repository.PolicyRepository;
 public class CustomerService {
 	@Autowired
 	private CustomerRepository customerRepository;
-	@Autowired
-	private PolicyRepository policyRepository;
 
 	public CustomerDocument saveCustomer(CustomerDocument document) {
 		if (customerRepository.findByEmail(document.getEmail()).isPresent()) {
@@ -44,7 +42,6 @@ public class CustomerService {
 			throw new RuntimeException("Customer is not available" + id);
 		}
 		return customerRepository.findById(id);
-
 	}
 
 	public CustomerDocument updateCustomer(@RequestBody String id, CustomerDocument document) {
@@ -57,5 +54,4 @@ public class CustomerService {
 		customerDocument.setMobile(document.getMobile());
 		return customerRepository.save(customerDocument);
 	}
-
 }
