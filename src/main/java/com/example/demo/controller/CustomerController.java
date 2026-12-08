@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +29,7 @@ public class CustomerController {
 	CustomerService customerService;
 
 	@Operation(summary = "Creates a new customer")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@PostMapping(path = "/addCustomer")
 	public ResponseEntity<String> addCustomer(@Valid @RequestBody CustomerDocument customerDocument) {
 		customerService.saveCustomer(customerDocument);
@@ -35,6 +37,7 @@ public class CustomerController {
 	}
 
 	@Operation(summary = "Delete a customer.")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@DeleteMapping(path = "/deleteCustomer/{id}")
 	public ResponseEntity<String> deleteCustomer(@PathVariable String id) {
 		customerService.deleteCustomer(id);
@@ -42,12 +45,14 @@ public class CustomerController {
 	}
 
 	@Operation(summary = "Fetch all customers.")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getCustomers")
 	public List<CustomerDocument> getAllCustomers() {
 		return customerService.getAllCustomers();
 	}
 
 	@Operation(summary = "Fetch customer by ID.")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getCustomer/{id}")
 	public ResponseEntity<Optional<CustomerDocument>> getCustomerById(@PathVariable String id) {
 		Optional<CustomerDocument> customerDocument = customerService.getCustomerById(id);
@@ -55,6 +60,7 @@ public class CustomerController {
 	}
 
 	@Operation(summary = "Edit customer details.")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@PutMapping(path = "/editCustomer/{id}")
 	public ResponseEntity<CustomerDocument> updateCustomerDocument(@PathVariable String id,
 			@Valid @RequestBody CustomerDocument document) {

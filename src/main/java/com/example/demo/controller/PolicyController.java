@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,17 +25,11 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/policies")
 @RequiredArgsConstructor
 public class PolicyController {
-
-	private final PolicyRepository policyRepository;
-
 	@Autowired
 	PolicyService policyService;
 
-	PolicyController(PolicyRepository policyRepository) {
-		this.policyRepository = policyRepository;
-	}
-
 	@Operation(description = "Creating policy for customer")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@PostMapping(path = "/createPolicy")
 	public ResponseEntity<String> createPolicy(@Valid @RequestBody PolicyDocument policyDocument) {
 		PolicyDocument savePolicyDocument = policyService.createPolicy(policyDocument);
@@ -42,6 +37,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Fetching all policies.")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getAllPolicies")
 	public ResponseEntity<List<PolicyDocument>> getAllPolicies() {
 		List<PolicyDocument> policyDocument = policyService.getAllPolicies();
@@ -49,6 +45,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Find policy by Id.")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getPolicyById/{id}")
 	public ResponseEntity<Optional<PolicyDocument>> findPolicyById(@PathVariable String id) {
 		Optional<PolicyDocument> policyDocument = policyService.getPolicyById(id);
@@ -56,6 +53,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Find policy by customer Id")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByCustomerId/{id}")
 	public ResponseEntity<List<PolicyDocument>> getByCustomerId(@PathVariable String id) {
 		List<PolicyDocument> policyDocument = policyService.getByCustomerId(id);
@@ -63,6 +61,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Find policy by Policy number.")
+	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByPolicyNumber/{policyNumber}")
 	public ResponseEntity<Optional<PolicyDocument>> getByPolicyNumber(@PathVariable String policyNumber) {
 		Optional<PolicyDocument> document = policyService.getByPolicyNumber(policyNumber);
@@ -70,6 +69,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Delete policy by Id.")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@DeleteMapping("/deleteById/{id}")
 	public ResponseEntity<String> deleteById(@PathVariable String id) {
 		policyService.deleteById(id);
@@ -77,6 +77,7 @@ public class PolicyController {
 	}
 
 	@Operation(description = "Edit policy by policy id.")
+	@PreAuthorize("hasAnyRole('ADMIN')")
 	@PutMapping("/editPolicy/{id}")
 	public ResponseEntity<String> updatePolicy(@PathVariable String id, @Valid @RequestBody PolicyDocument document) {
 		policyService.updatePolicy(id, document);
