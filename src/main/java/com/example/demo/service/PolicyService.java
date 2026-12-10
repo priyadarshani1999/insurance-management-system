@@ -94,6 +94,7 @@ public class PolicyService {
 		document.setPolicyType(policyDocument.getPolicyType());
 		document.setCustomerId(policyDocument.getCustomerId());
 		document.setPremiumAmount(policyDocument.getPremiumAmount());
+		document.setSumInsured(policyDocument.getSumInsured());
 		document.setStartDate(policyDocument.getStartDate());
 		document.setLastDate(policyDocument.getLastDate());
 		return policyRepository.save(document);

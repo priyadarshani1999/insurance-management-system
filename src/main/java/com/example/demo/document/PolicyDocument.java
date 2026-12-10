@@ -1,5 +1,6 @@
 package com.example.demo.document;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Positive;
+import lombok.Data;
 
 @Document(collection = "policies")
 public class PolicyDocument {
@@ -26,6 +28,9 @@ public class PolicyDocument {
 	@NotNull(message = "Premium amount is required.")
 	@Positive(message = "Premium amount must be greater than 0.")
 	private double premiumAmount;
+
+	@NotNull(message = "Insured amount is required")
+	private BigDecimal sumInsured;
 
 	@NotNull(message = "Customet id is required.")
 	private String customerId;
@@ -102,6 +107,18 @@ public class PolicyDocument {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public void setPremiumAmount(double premiumAmount) {
+		this.premiumAmount = premiumAmount;
+	}
+
+	public BigDecimal getSumInsured() {
+		return sumInsured;
+	}
+
+	public void setSumInsured(BigDecimal sumInsured) {
+		this.sumInsured = sumInsured;
 	}
 
 }
