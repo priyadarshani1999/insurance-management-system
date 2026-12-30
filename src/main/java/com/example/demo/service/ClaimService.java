@@ -4,27 +4,29 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import org.hibernate.query.NativeQuery.ReturnableResultNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import com.example.demo.client.PolicyClient;
 import com.example.demo.document.ClaimDocument;
 import com.example.demo.document.CustomerDocument;
 import com.example.demo.document.PolicyDocument;
 import com.example.demo.enums.ClaimStatus;
 import com.example.demo.exception.BadRequestException;
 import com.example.demo.exception.ResourceNotFoundException;
-import com.example.demo.exception.UserNotFoundException;
+import com.example.demo.kafka.events.ClaimCreatedEvent;
+import com.example.demo.kafka.producer.ClaimEventProducer;
 import com.example.demo.mapper.ClaimDataMapper;
 import com.example.demo.repository.ClaimRepository;
 import com.example.demo.repository.CustomerRepository;
 import com.example.demo.repository.PolicyRepository;
 import com.example.demo.request.dto.ClaimRequest;
 import com.example.demo.request.dto.ClaimResponse;
-
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -32,24 +34,27 @@ import lombok.RequiredArgsConstructor;
 public class ClaimService {
 	private final CustomerRepository customerRepository;
 	private final ClaimRepository claimRepository;
+	// private final PolicyClient policyClient;
 	private final PolicyRepository policyRepository;
+	private final ClaimEventProducer claimEventProducer;
+	private static final Logger log = LoggerFactory.getLogger(ClaimService.class);
 
 	public ClaimResponse createClaim(ClaimRequest request) {
-
+		log.info("Creating claim for customer:{}", request.getCustomerId());
+		log.debug("Validating customer and policy details.");
 		// Validate customer
 		CustomerDocument customerDocument = customerRepository.findById(request.getCustomerId())
 				.orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
-
+		log.debug("Customer validation is successfull.");
 		// Validate policy
+
 		PolicyDocument policyDocument = policyRepository.findById(request.getPolicyId())
 				.orElseThrow(() -> new ResourceNotFoundException("Policy not found"));
 
-		// validate customer policy relationship
-		/*
-		 * if (request.getCustomerId() == null ||
-		 * policyDocument.getCustomerId().equals(request.getCustomerId())) { throw new
-		 * BadRequestException("Policy does not belong to this customer."); }
-		 */
+		// PolicypolicyDocument policyDocument =
+		// policyClient.getPolicyById(request.getPolicyId());
+		log.debug("Policy validation is successfull.");
+
 		// Validate customer-policy relationship
 		if (policyDocument.getCustomerId() == null) {
 			throw new BadRequestException("Policy " + policyDocument.getId() + " has NULL customerId in DB");
@@ -81,6 +86,7 @@ public class ClaimService {
 
 		// Now safe to compare BigDecimal values
 		if (request.getClaimAmount().compareTo(policyDocument.getSumInsured()) > 0) {
+			log.warn("Claim rejected because amount exceeds sum insured.policy ID:{}", policyDocument.getId());
 			throw new BadRequestException("Claim amount cannot exceed the sum insured");
 		}
 
@@ -90,7 +96,19 @@ public class ClaimService {
 				.claimAmount(request.getClaimAmount()).incidentDate(request.getIncidentDate())
 				.description(request.getDescription()).status(ClaimStatus.PENDING).createdAt(LocalDateTime.now())
 				.build();
-		ClaimDocument savedClaim = claimRepository.save(claim);
+
+		ClaimDocument savedClaim;
+		savedClaim = claimRepository.save(claim);
+		/*
+		 * try { savedClaim = claimRepository.save(claim); ClaimCreatedEvent event = new
+		 * ClaimCreatedEvent(savedClaim.getId(), savedClaim.getCustomerId(),
+		 * savedClaim.getPolicyId(), savedClaim.getStatus().name());
+		 * claimEventProducer.publichClaimCreatedEvent(event);
+		 * log.info("Claim created successfully for Claim ID:{}",
+		 * request.getCustomerId()); } catch (DataAccessException e) {
+		 * log.error("Failed to save claim for customer Id{}", request.getCustomerId(),
+		 * e); throw e; }
+		 */
 		return ClaimDataMapper.mapClaimDocumentToClaimResponse(savedClaim);
 	}
 
@@ -106,21 +124,23 @@ public class ClaimService {
 		return document.map(ClaimDataMapper::mapClaimDocumentToClaimResponse);
 	}
 
-	public List<ClaimDocument> findByCustomerId(String customerId) {
-		if (claimRepository.findByCustomerId(customerId).isEmpty()) {
+	public List<ClaimResponse> findByCustomerId(String customerId) {
+		if (!claimRepository.existsById(customerId)) {
 			throw new ResourceNotFoundException("Claim not found for this customer");
 		}
-		return claimRepository.findByCustomerId(customerId);
+		List<ClaimDocument> response = claimRepository.findByCustomerId(customerId);
+		return response.stream().map(ClaimDataMapper::mapClaimDocumentToClaimResponse).toList();
 	}
 
-	public List<ClaimDocument> findByClaimStatus(ClaimStatus status) {
-		if (claimRepository.findByStatus(status).isEmpty()) {
+	public List<ClaimResponse> findByClaimStatus(ClaimStatus status) {
+		if (claimRepository.findByStatus(status).equals(status)) {
 			throw new ResourceNotFoundException("Claim not found for this status");
 		}
-		return claimRepository.findByStatus(status);
+		List<ClaimDocument> response = claimRepository.findByStatus(status);
+		return response.stream().map(ClaimDataMapper::mapClaimDocumentToClaimResponse).toList();
 	}
 
-	public ClaimDocument updateStatus(String claimId, ClaimStatus status) {
+	public ClaimResponse updateStatus(String claimId, ClaimStatus status) {
 		ClaimDocument document = claimRepository.findById(claimId)
 				.orElseThrow(() -> new ResourceNotFoundException("Claim not found"));
 		if (document.getStatus() != ClaimStatus.PENDING) {
@@ -131,13 +151,14 @@ public class ClaimService {
 			throw new BadRequestException("Invalid claim status");
 		}
 		document.setStatus(status);
-		return claimRepository.save(document);
+		ClaimDocument response = claimRepository.save(document);
+		return ClaimDataMapper.mapClaimDocumentToClaimResponse(response);
 	}
 
-	public void deleteClaim(String id) {
-		ClaimDocument document = claimRepository.findById(id)
+	public void deleteClaim(String customerId) {
+		ClaimDocument document = claimRepository.findById(customerId)
 				.orElseThrow(() -> new ResourceNotFoundException("Claim not found"));
-		claimRepository.deleteById(id);
+		claimRepository.deleteById(customerId);
 
 	}
 

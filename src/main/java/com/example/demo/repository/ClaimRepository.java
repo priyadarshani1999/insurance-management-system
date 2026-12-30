@@ -8,8 +8,6 @@ import org.springframework.stereotype.Repository;
 import com.example.demo.document.ClaimDocument;
 import java.util.List;
 import com.example.demo.enums.ClaimStatus;
-import com.example.demo.request.dto.ClaimResponse;
-
 
 @Repository
 public interface ClaimRepository extends MongoRepository<ClaimDocument, String> {
@@ -18,7 +16,6 @@ public interface ClaimRepository extends MongoRepository<ClaimDocument, String> 
 	List<ClaimDocument> findByCustomerId(String customerId);
 
 	List<ClaimDocument> findByPolicyId(String policyId);
-	
-	List<ClaimDocument> findByStatus(ClaimStatus status);
 
+	List<ClaimDocument> findByStatus(ClaimStatus status);
 }

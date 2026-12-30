@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.demo.document.CustomerDocument;
+import com.example.demo.response.dto.CustomerResponse;
 import com.example.demo.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -31,9 +32,8 @@ public class CustomerController {
 	@Operation(summary = "Creates a new customer")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@PostMapping(path = "/addCustomer")
-	public ResponseEntity<String> addCustomer(@Valid @RequestBody CustomerDocument customerDocument) {
-		customerService.saveCustomer(customerDocument);
-		return ResponseEntity.ok("Customer registered successfully");
+	public ResponseEntity<CustomerResponse> addCustomer(@Valid @RequestBody CustomerDocument customerDocument) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(customerService.saveCustomer(customerDocument));
 	}
 
 	@Operation(summary = "Delete a customer.")
@@ -41,31 +41,29 @@ public class CustomerController {
 	@DeleteMapping(path = "/deleteCustomer/{id}")
 	public ResponseEntity<String> deleteCustomer(@PathVariable String id) {
 		customerService.deleteCustomer(id);
-		return ResponseEntity.ok("Customer deleted successfully.");
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 	}
 
 	@Operation(summary = "Fetch all customers.")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getCustomers")
-	public List<CustomerDocument> getAllCustomers() {
-		return customerService.getAllCustomers();
+	public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+		return ResponseEntity.status(HttpStatus.OK).body(customerService.getAllCustomers());
 	}
 
 	@Operation(summary = "Fetch customer by ID.")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getCustomer/{id}")
-	public ResponseEntity<Optional<CustomerDocument>> getCustomerById(@PathVariable String id) {
-		Optional<CustomerDocument> customerDocument = customerService.getCustomerById(id);
-		return ResponseEntity.status(HttpStatus.FOUND).body(customerDocument);
+	public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable String id) {
+		return ResponseEntity.status(HttpStatus.FOUND).body(customerService.getCustomerById(id));
 	}
 
 	@Operation(summary = "Edit customer details.")
 	@PreAuthorize("hasAnyRole('ADMIN')")
 	@PutMapping(path = "/editCustomer/{id}")
-	public ResponseEntity<CustomerDocument> updateCustomerDocument(@PathVariable String id,
+	public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable String id,
 			@Valid @RequestBody CustomerDocument document) {
-		CustomerDocument customerDocument = customerService.updateCustomer(id, document);
-		return ResponseEntity.status(HttpStatus.OK).body(customerDocument);
+		return ResponseEntity.status(HttpStatus.OK).body(customerService.updateCustomer(id, document));
 	}
 
 }

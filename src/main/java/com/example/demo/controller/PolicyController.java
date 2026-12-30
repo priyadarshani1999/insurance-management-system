@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.demo.document.PolicyDocument;
 import com.example.demo.repository.PolicyRepository;
+import com.example.demo.response.dto.PolicyResponse;
 import com.example.demo.service.PolicyService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -31,41 +32,36 @@ public class PolicyController {
 	@Operation(description = "Creating policy for customer")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@PostMapping(path = "/createPolicy")
-	public ResponseEntity<String> createPolicy(@Valid @RequestBody PolicyDocument policyDocument) {
-		PolicyDocument savePolicyDocument = policyService.createPolicy(policyDocument);
-		return ResponseEntity.ok("Policy created successfully.");
+	public ResponseEntity<PolicyResponse> createPolicy(@Valid @RequestBody PolicyDocument policyDocument) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(policyService.createPolicy(policyDocument));
 	}
 
 	@Operation(description = "Fetching all policies.")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getAllPolicies")
-	public ResponseEntity<List<PolicyDocument>> getAllPolicies() {
-		List<PolicyDocument> policyDocument = policyService.getAllPolicies();
-		return ResponseEntity.status(HttpStatus.OK).body(policyDocument);
+	public ResponseEntity<List<PolicyResponse>> getAllPolicies() {
+		return ResponseEntity.status(HttpStatus.OK).body(policyService.getAllPolicies());
 	}
 
 	@Operation(description = "Find policy by Id.")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping(path = "/getPolicyById/{id}")
-	public ResponseEntity<Optional<PolicyDocument>> findPolicyById(@PathVariable String id) {
-		Optional<PolicyDocument> policyDocument = policyService.getPolicyById(id);
-		return ResponseEntity.status(HttpStatus.FOUND).body(policyDocument);
+	public ResponseEntity<Optional<PolicyResponse>> findPolicyById(@PathVariable("id") String id) {
+		return ResponseEntity.ok(policyService.getPolicyById(id));
 	}
 
 	@Operation(description = "Find policy by customer Id")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByCustomerId/{id}")
-	public ResponseEntity<List<PolicyDocument>> getByCustomerId(@PathVariable String id) {
-		List<PolicyDocument> policyDocument = policyService.getByCustomerId(id);
-		return ResponseEntity.status(HttpStatus.FOUND).body(policyDocument);
+	public ResponseEntity<List<PolicyResponse>> getByCustomerId(@PathVariable String id) {
+		return ResponseEntity.status(HttpStatus.FOUND).body(policyService.getByCustomerId(id));
 	}
 
 	@Operation(description = "Find policy by Policy number.")
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByPolicyNumber/{policyNumber}")
-	public ResponseEntity<Optional<PolicyDocument>> getByPolicyNumber(@PathVariable String policyNumber) {
-		Optional<PolicyDocument> document = policyService.getByPolicyNumber(policyNumber);
-		return ResponseEntity.status(HttpStatus.FOUND).body(document);
+	public ResponseEntity<Optional<PolicyResponse>> getByPolicyNumber(@PathVariable String policyNumber) {
+		return ResponseEntity.status(HttpStatus.FOUND).body(policyService.getByPolicyNumber(policyNumber));
 	}
 
 	@Operation(description = "Delete policy by Id.")
@@ -73,15 +69,15 @@ public class PolicyController {
 	@DeleteMapping("/deleteById/{id}")
 	public ResponseEntity<String> deleteById(@PathVariable String id) {
 		policyService.deleteById(id);
-		return ResponseEntity.ok("Policy deleted successfully.");
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 	}
 
 	@Operation(description = "Edit policy by policy id.")
 	@PreAuthorize("hasAnyRole('ADMIN')")
 	@PutMapping("/editPolicy/{id}")
-	public ResponseEntity<String> updatePolicy(@PathVariable String id, @Valid @RequestBody PolicyDocument document) {
-		policyService.updatePolicy(id, document);
-		return ResponseEntity.ok("Policy updated successfully.");
+	public ResponseEntity<PolicyResponse> updatePolicy(@PathVariable String id,
+			@Valid @RequestBody PolicyDocument document) {
+		return ResponseEntity.status(HttpStatus.OK).body(policyService.updatePolicy(id, document));
 	}
 
 }

@@ -57,19 +57,19 @@ public class ClaimController {
 
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByCustomerId/{customerId}")
-	public ResponseEntity<List<ClaimDocument>> getByCustomerId(@PathVariable @Valid String customerId) {
+	public ResponseEntity<List<ClaimResponse>> getByCustomerId(@PathVariable @Valid String customerId) {
 		return ResponseEntity.ok(claimService.findByCustomerId(customerId));
 	}
 
 	@PreAuthorize("hasAnyRole('USER','ADMIN')")
 	@GetMapping("/getByClaimStatus/{status}")
-	public ResponseEntity<List<ClaimDocument>> getByClaimstatus(@PathVariable ClaimStatus status) {
+	public ResponseEntity<List<ClaimResponse>> getByClaimstatus(@PathVariable ClaimStatus status) {
 		return ResponseEntity.ok(claimService.findByClaimStatus(status));
 	}
 
 	@PreAuthorize("hasAnyRole('ADMIN')")
 	@PutMapping("/updateStatus/{id}")
-	public ResponseEntity<ClaimDocument> updateStatus(@PathVariable String id,
+	public ResponseEntity<ClaimResponse> updateStatus(@PathVariable String id,
 			@RequestBody ClaimStatusRequest request) {
 		return ResponseEntity.ok(claimService.updateStatus(id, request.getStatus()));
 	}
